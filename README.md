@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SOS back-end (Next.js API on Vercel + Oracle)
 
-## Getting Started
+API only: no web pages. See `../PLAN.md` for the whole project.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # fill in Oracle + JWT_SECRET
+npm install
+npm run dev                  # http://localhost:3100
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Endpoints so far
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| GET  | `/api/health` | — | Checks the Oracle connection (use it to test Vercel → Oracle) |
+| POST | `/api/auth/login` | — | `{ "login", "password" }` → `{ token, user }` |
+| GET  | `/api/me` | Bearer | Current user from the token |
+| POST | `/api/reports` | student | `{ category, description, severity?, incidentAt?, location?, targetLevel?: SCHOOL\|BEG\|MINISTRY, isAnonymous? }` → `{ id, refCode }`. Max 5 per day |
+| GET  | `/api/reports?status=&level=` | Bearer | Student: own reports. Staff: inbox scoped by role |
+| GET  | `/api/reports/:id` | Bearer | Detail + attachments + timeline. Opening a NEW report at your level marks it SEEN |
+| PATCH | `/api/reports/:id/status` | Bearer | Staff: `IN_PROGRESS` / `RESOLVED` / `REJECTED` (needs `note`). Student: `CLOSED` after `RESOLVED` |
+| POST | `/api/reports/:id/escalate` | Bearer | Owner or staff at the current level → next level, status back to `NEW` |
+| GET/POST | `/api/reports/:id/messages` | Bearer | Chat. Only staff at the current level can reply |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Visibility rule** (`scopeSql` in `src/lib/reports.js`): a level sees a report only if
+`ENTRY_LEVEL ≤ its level ≤ CURRENT_LEVEL`. A level the student skipped never sees it; anonymous reports hide the student from staff.
+Staff can act only while the report is at their level; lower levels keep read-only access after escalation.
 
-## Learn More
+Errors are always `{ "error": "..." }` with a matching HTTP status.
 
-To learn more about Next.js, take a look at the following resources:
+## Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `db/schema.sql`: draft tables for the DBA to review.
+- `db/seed.sql`: demo schools and BEGs, plus one account per role (`student1`, `school1`, `beg1`, `ministry1`; password `demo1234`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Code layout
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/lib/db.js      Oracle pool (thin mode, small pool), query(), tx()
+src/lib/auth.js    JWT sign/verify, requireUser(req, ...roles)
+src/lib/http.js    route() wrapper: HttpError / ZodError → JSON
+src/proxy.js       CORS for the Flutter web build
+src/app/api/**     route handlers
+```

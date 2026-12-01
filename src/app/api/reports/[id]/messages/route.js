@@ -1,0 +1,53 @@
+import { z } from "zod";
+import { requireUser } from "@/lib/auth";
+import { tx, withConn } from "@/lib/db";
+import { HttpError, readJson, route } from "@/lib/http";
+import { canAct, loadReport, parseId } from "@/lib/reports";
+
+/** Chat between the student and the staff of the level currently handling it. */
+export const GET = route(async (req, { params }) => {
+  const user = await requireUser(req);
+  const id = parseId((await params).id);
+
+  const rows = await withConn(async (conn) => {
+    await loadReport(conn, user, id); // visibility check
+    const res = await conn.execute(
+      `SELECT ID, SENDER_ID, SENDER_ROLE, BODY, CREATED_AT FROM SOS_MESSAGE WHERE REPORT_ID = :id ORDER BY ID`,
+      { id },
+    );
+    return res.rows ?? [];
+  });
+
+  return Response.json({
+    messages: rows.map((m) => ({
+      id: m.ID,
+      senderRole: m.SENDER_ROLE, // no names: keeps anonymous students anonymous
+      isMine: m.SENDER_ID === user.id,
+      body: m.BODY,
+      createdAt: m.CREATED_AT,
+    })),
+  });
+});
+
+const Body = z.object({ body: z.string().trim().min(1).max(4000) });
+
+export const POST = route(async (req, { params }) => {
+  const user = await requireUser(req);
+  const id = parseId((await params).id);
+  const { body } = Body.parse(await readJson(req));
+
+  await tx(async (conn) => {
+    const report = await loadReport(conn, user, id);
+    if (report.STATUS === "CLOSED") throw new HttpError(409, "Хаагдсан мэдэгдэл");
+    if (user.role !== "student" && !canAct(user, report)) {
+      throw new HttpError(403, "Энэ мэдэгдэл одоо өөр түвшинд байна");
+    }
+    await conn.execute(
+      `INSERT INTO SOS_MESSAGE (REPORT_ID, SENDER_ID, SENDER_ROLE, BODY) VALUES (:id, :sender, :role, :body)`,
+      { id, sender: user.id, role: user.role, body },
+    );
+    await conn.execute(`UPDATE SOS_REPORT SET UPDATED_AT = SYSTIMESTAMP WHERE ID = :id`, { id });
+  });
+
+  return Response.json({ ok: true }, { status: 201 });
+});
