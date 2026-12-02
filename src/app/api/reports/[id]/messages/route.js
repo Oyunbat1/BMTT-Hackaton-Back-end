@@ -29,7 +29,14 @@ export const GET = route(async (req, { params }) => {
   });
 });
 
-const Body = z.object({ body: z.string().trim().min(1).max(4000) });
+// SOS_MESSAGE.BODY is VARCHAR2, which Oracle caps at 4000 BYTES (Cyrillic = 2, emoji = 4).
+const Body = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((s) => Buffer.byteLength(s, "utf8") <= 4000, "Мессеж хэт урт байна"),
+});
 
 export const POST = route(async (req, { params }) => {
   const user = await requireUser(req);

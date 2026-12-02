@@ -36,8 +36,8 @@ export const POST = route(async (req) => {
   const result = await tx(async (conn) => {
     const recent = await conn.execute(
       `SELECT COUNT(*) AS N FROM SOS_REPORT
-        WHERE STUDENT_ID = :uid AND CREATED_AT > SYSTIMESTAMP - INTERVAL '1' DAY`,
-      { uid: user.id },
+        WHERE STUDENT_ID = :studentId AND CREATED_AT > SYSTIMESTAMP - INTERVAL '1' DAY`,
+      { studentId: user.id },
     );
     if ((recent.rows?.[0]?.N ?? 0) >= MAX_REPORTS_PER_DAY) {
       throw new HttpError(429, "Өнөөдрийн илгээх хязгаар хэтэрсэн. 108 руу залгана уу.");
