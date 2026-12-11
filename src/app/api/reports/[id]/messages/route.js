@@ -1,7 +1,9 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { tx, withConn } from "@/lib/db";
 import { HttpError, readJson, route } from "@/lib/http";
+import { notifyChat } from "@/lib/push";
 import { canAct, loadReport, parseId } from "@/lib/reports";
 
 /** Chat between the student and the staff of the level currently handling it. */
@@ -43,7 +45,7 @@ export const POST = route(async (req, { params }) => {
   const id = parseId((await params).id);
   const { body } = Body.parse(await readJson(req));
 
-  await tx(async (conn) => {
+  const report = await tx(async (conn) => {
     const report = await loadReport(conn, user, id);
     if (report.STATUS === "CLOSED") throw new HttpError(409, "Хаагдсан мэдэгдэл");
     if (user.role !== "student" && !canAct(user, report)) {
@@ -54,7 +56,20 @@ export const POST = route(async (req, { params }) => {
       { id, sender: user.id, role: user.role, body },
     );
     await conn.execute(`UPDATE SOS_REPORT SET UPDATED_AT = SYSTIMESTAMP WHERE ID = :id`, { id });
+    return report;
   });
+
+  // Push after the response, so the sender never waits on Firebase.
+  after(() =>
+    notifyChat({
+      fromStudent: user.role === "student",
+      studentId: report.STUDENT_ID,
+      level: report.CURRENT_LEVEL,
+      schoolId: report.SCHOOL_ID,
+      reportId: id,
+      refCode: report.REF_CODE,
+    }),
+  );
 
   return Response.json({ ok: true }, { status: 201 });
 });

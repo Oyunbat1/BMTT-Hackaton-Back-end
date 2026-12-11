@@ -5,7 +5,7 @@ import { query } from "@/lib/db";
  * Android push through Firebase Cloud Messaging (HTTP v1), without firebase-admin.
  *
  * Staff phones subscribe to one topic for their inbox: school_<schoolId>, beg_<begId> or ministry.
- * So no device-token table is needed. Push is optional: without FIREBASE_SERVICE_ACCOUNT it does
+ * Students subscribe to student_<userId>, so staff replies reach them. No device-token table. Push is optional: without FIREBASE_SERVICE_ACCOUNT it does
  * nothing, and a failed push never fails the request that caused it.
  *
  * FIREBASE_SERVICE_ACCOUNT = the whole service-account JSON from Firebase (one line is fine).
@@ -43,33 +43,58 @@ async function topicFor(level, schoolId) {
 }
 
 /**
- * Tells the inbox at `level` that a report arrived. Never includes the student's name or the
- * description: the lock screen can be seen by anyone, and anonymous reports must stay anonymous.
+ * Sends one push to a topic. Never put the student's name, the description or a chat message in
+ * it: the lock screen can be seen by anyone, and anonymous reports must stay anonymous.
  */
-export async function notifyInbox({ level, schoolId, reportId, refCode, severity }) {
+async function send(topic, { title, body, reportId, refCode, urgent = false }) {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw) return;
+  if (!raw || !topic) return;
   try {
     const sa = JSON.parse(raw);
-    const topic = await topicFor(level, schoolId);
-    if (!topic) return;
-    const urgent = severity === "high";
     const res = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
       method: "POST",
       headers: { authorization: `Bearer ${await accessToken(sa)}`, "content-type": "application/json" },
       body: JSON.stringify({
         message: {
           topic,
-          notification: {
-            title: urgent ? "Яаралтай дохио ирлээ" : "Шинэ мэдэгдэл ирлээ",
-            body: `${refCode} · Апп-аа нээж шалгана уу.`,
-          },
-          data: { reportId: String(reportId) },
+          notification: { title, body },
+          // The app styles its in-app banner from these (FCM data values must be strings).
+          data: { reportId: String(reportId), refCode: String(refCode), urgent: urgent ? "1" : "0" },
           android: { priority: "high", notification: { channel_id: "sos_alerts", sound: "default" } },
         },
       }),
     });
     if (!res.ok) console.error("push failed", topic, res.status, await res.text());
+  } catch (e) {
+    console.error("push failed", e.message);
+  }
+}
+
+/** Tells the inbox at `level` that a report arrived (new or moved up). */
+export async function notifyInbox({ level, schoolId, reportId, refCode, severity }) {
+  try {
+    const urgent = severity === "high";
+    await send(await topicFor(level, schoolId), {
+      title: urgent ? "Яаралтай дохио ирлээ" : "Шинэ мэдэгдэл ирлээ",
+      body: `${refCode} · Апп-аа нээж шалгана уу.`,
+      reportId,
+      refCode,
+      urgent,
+    });
+  } catch (e) {
+    console.error("push failed", e.message);
+  }
+}
+
+/** New chat message: a student's goes to the inbox holding the report, staff's to the student. */
+export async function notifyChat({ fromStudent, studentId, level, schoolId, reportId, refCode }) {
+  try {
+    await send(fromStudent ? await topicFor(level, schoolId) : `student_${studentId}`, {
+      title: "Шинэ зурвас ирлээ",
+      body: `${refCode} · Апп-аа нээж уншина уу.`,
+      reportId,
+      refCode,
+    });
   } catch (e) {
     console.error("push failed", e.message);
   }
