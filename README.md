@@ -17,7 +17,7 @@ npm run dev                  # http://localhost:3100
 | GET  | `/api/health` | — | Checks the Oracle connection (use it to test Vercel → Oracle) |
 | POST | `/api/auth/login` | — | `{ "login", "password" }` → `{ token, user }` |
 | GET  | `/api/me` | Bearer | Current user from the token |
-| POST | `/api/reports` | student | `{ category, description, severity?, incidentAt?, location?, targetLevel?: SCHOOL\|BEG\|MINISTRY, isAnonymous? }` → `{ id, refCode }`. Max 5 per day |
+| POST | `/api/reports` | student | `{ category, description, severity?, incidentAt?, location?, targetLevel?: SCHOOL\|BEG\|MINISTRY, isAnonymous? }` → `{ id, refCode }`. No daily limit |
 | GET  | `/api/reports?status=&level=` | Bearer | Student: own reports. Staff: inbox scoped by role |
 | GET  | `/api/reports/:id` | Bearer | Detail + attachments + timeline. Opening a NEW report at your level marks it SEEN |
 | PATCH | `/api/reports/:id/status` | Bearer | Staff: `IN_PROGRESS` / `RESOLVED` / `REJECTED` (needs `note`). Student: `CLOSED` after `RESOLVED` |

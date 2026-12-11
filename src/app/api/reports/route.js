@@ -17,8 +17,6 @@ import {
   toReport,
 } from "@/lib/reports";
 
-const MAX_REPORTS_PER_DAY = 5;
-
 const CreateBody = z.object({
   category: z.enum(CATEGORIES),
   severity: z.enum(SEVERITIES).default("medium"),
@@ -36,15 +34,6 @@ export const POST = route(async (req) => {
   const body = CreateBody.parse(await readJson(req));
 
   const result = await tx(async (conn) => {
-    const recent = await conn.execute(
-      `SELECT COUNT(*) AS N FROM SOS_REPORT
-        WHERE STUDENT_ID = :studentId AND CREATED_AT > SYSTIMESTAMP - INTERVAL '1' DAY`,
-      { studentId: user.id },
-    );
-    if ((recent.rows?.[0]?.N ?? 0) >= MAX_REPORTS_PER_DAY) {
-      throw new HttpError(429, "Өнөөдрийн илгээх хязгаар хэтэрсэн. 108 руу залгана уу.");
-    }
-
     const refCode = newRefCode();
     const ins = await conn.execute(
       `INSERT INTO SOS_REPORT (REF_CODE, STUDENT_ID, SCHOOL_ID, IS_ANONYMOUS, CATEGORY, SEVERITY,
