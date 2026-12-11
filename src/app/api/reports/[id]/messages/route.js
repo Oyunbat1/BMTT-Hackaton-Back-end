@@ -11,13 +11,21 @@ export const GET = route(async (req, { params }) => {
   const user = await requireUser(req);
   const id = parseId((await params).id);
 
-  const rows = await withConn(async (conn) => {
+  // The other side's "typing" ping, if it is under 5 seconds old (see ../typing/route.js).
+  const otherTypingAt = user.role === "student" ? "STAFF_TYPING_AT" : "STUDENT_TYPING_AT";
+
+  const { rows, typing } = await withConn(async (conn) => {
     await loadReport(conn, user, id); // visibility check
     const res = await conn.execute(
       `SELECT ID, SENDER_ID, SENDER_ROLE, BODY, CREATED_AT FROM SOS_MESSAGE WHERE REPORT_ID = :id ORDER BY ID`,
       { id },
     );
-    return res.rows ?? [];
+    const t = await conn.execute(
+      `SELECT CASE WHEN ${otherTypingAt} > SYSTIMESTAMP - INTERVAL '5' SECOND THEN 1 ELSE 0 END AS T
+         FROM SOS_REPORT WHERE ID = :id`,
+      { id },
+    );
+    return { rows: res.rows ?? [], typing: t.rows?.[0]?.T === 1 };
   });
 
   return Response.json({
@@ -28,6 +36,7 @@ export const GET = route(async (req, { params }) => {
       body: m.BODY,
       createdAt: m.CREATED_AT,
     })),
+    typing,
   });
 });
 
@@ -55,7 +64,11 @@ export const POST = route(async (req, { params }) => {
       `INSERT INTO SOS_MESSAGE (REPORT_ID, SENDER_ID, SENDER_ROLE, BODY) VALUES (:id, :sender, :role, :body)`,
       { id, sender: user.id, role: user.role, body },
     );
-    await conn.execute(`UPDATE SOS_REPORT SET UPDATED_AT = SYSTIMESTAMP WHERE ID = :id`, { id });
+    // Sent, so no longer typing: the other side's indicator goes away with the new message.
+    const ownTypingAt = user.role === "student" ? "STUDENT_TYPING_AT" : "STAFF_TYPING_AT";
+    await conn.execute(`UPDATE SOS_REPORT SET UPDATED_AT = SYSTIMESTAMP, ${ownTypingAt} = NULL WHERE ID = :id`, {
+      id,
+    });
     return report;
   });
 
