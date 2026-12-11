@@ -1,7 +1,9 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { tx } from "@/lib/db";
 import { HttpError, readJson, route } from "@/lib/http";
+import { notifyInbox } from "@/lib/push";
 import { canAct, escalate, loadReport, parseId } from "@/lib/reports";
 
 const Body = z.object({ note: z.string().trim().max(1000).optional() });
@@ -22,8 +24,14 @@ export const POST = route(async (req, { params }) => {
 
     const to = await escalate(conn, id, report.CURRENT_LEVEL, user.id, note);
     if (!to) throw new HttpError(409, "Мэдэгдэл өөрчлөгдсөн байна, дахин ачаална уу");
-    return { currentLevel: to, status: "NEW" };
+    return {
+      currentLevel: to,
+      status: "NEW",
+      push: { level: to, schoolId: report.SCHOOL_ID, reportId: id, refCode: report.REF_CODE, severity: report.SEVERITY },
+    };
   });
 
-  return Response.json(result);
+  const { push, ...body } = result;
+  after(() => notifyInbox(push));
+  return Response.json(body);
 });

@@ -1,8 +1,10 @@
+import { after } from "next/server";
 import oracledb from "oracledb";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { query, tx } from "@/lib/db";
 import { HttpError, readJson, route } from "@/lib/http";
+import { notifyInbox } from "@/lib/push";
 import {
   CATEGORIES,
   LEVELS,
@@ -69,6 +71,16 @@ export const POST = route(async (req) => {
     return { id, refCode };
   });
 
+  // After the response, so a slow or failing push never delays or fails the report.
+  after(() =>
+    notifyInbox({
+      level: body.targetLevel,
+      schoolId: user.schoolId,
+      reportId: result.id,
+      refCode: result.refCode,
+      severity: body.severity,
+    }),
+  );
   return Response.json(result, { status: 201 });
 });
 
