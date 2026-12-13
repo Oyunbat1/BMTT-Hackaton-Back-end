@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { route } from "@/lib/http";
-import { scopeSql } from "@/lib/reports";
+import { SOS_CATEGORY, scopeSql } from "@/lib/reports";
 
 const ROLE_LEVEL = { school: "SCHOOL", beg: "BEG", ministry: "MINISTRY" };
 const DAYS = 30;
@@ -67,7 +67,7 @@ export const GET = route(async (req) => {
   const common = (r) => ({
     reportId: r.REPORT_ID,
     refCode: r.REF_CODE,
-    category: r.CATEGORY,
+    category: r.CATEGORY ?? SOS_CATEGORY,
     entryLevel: r.ENTRY_LEVEL,
     currentLevel: r.CURRENT_LEVEL,
   });

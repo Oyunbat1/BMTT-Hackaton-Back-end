@@ -50,6 +50,9 @@ export const REPORT_FROM = `SOS_REPORT r
   JOIN SOS_SCHOOL s ON s.ID = r.SCHOOL_ID
   JOIN SOS_USER u ON u.ID = r.STUDENT_ID`;
 
+/** Sent instead of a NULL category (see toReport). */
+export const SOS_CATEGORY = "sos";
+
 /** DB row → API shape. Anonymous reports never expose the student to staff. */
 export function toReport(row, user) {
   const hide = row.IS_ANONYMOUS === 1 && user.role !== "student";
@@ -59,7 +62,8 @@ export function toReport(row, user) {
     student: hide ? null : { id: row.STUDENT_ID, name: row.STUDENT_NAME },
     school: { id: row.SCHOOL_ID, name: row.SCHOOL_NAME },
     isAnonymous: row.IS_ANONYMOUS === 1,
-    category: row.CATEGORY,
+    // NULL only on the dashboard's SOS alerts (TYPE = 'sos'); the app needs a string.
+    category: row.CATEGORY ?? SOS_CATEGORY,
     severity: row.SEVERITY,
     ...(row.DESCRIPTION !== undefined && { description: row.DESCRIPTION }),
     ...(row.PREVIEW !== undefined && { preview: row.PREVIEW }),
