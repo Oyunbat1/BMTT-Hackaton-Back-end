@@ -16,6 +16,8 @@ npm run dev                  # http://localhost:3100
 |---|---|---|---|
 | GET  | `/api/health` | — | Checks the Oracle connection (use it to test Vercel → Oracle) |
 | POST | `/api/auth/login` | — | `{ "login", "password" }` → `{ token, user }` |
+| POST | `/api/auth/password/request` | — | `{ "email" }` → emails a 6-digit code (first sign-in or forgot password) |
+| POST | `/api/auth/password/reset` | — | `{ "email", "code", "password" }` → sets the password |
 | GET  | `/api/me` | Bearer | Current user from the token |
 | POST | `/api/reports` | student | `{ category, description, severity?, incidentAt?, location?, targetLevel?: SCHOOL\|BEG\|MINISTRY, isAnonymous? }` → `{ id, refCode }`. No daily limit |
 | GET  | `/api/reports?status=&level=` | Bearer | Student: own reports. Staff: inbox scoped by role |

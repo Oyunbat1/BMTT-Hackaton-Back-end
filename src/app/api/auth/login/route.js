@@ -15,7 +15,7 @@ export const POST = route(async (req) => {
   const [row] = await query(
     `SELECT ID, ROLE, FULL_NAME, SCHOOL_ID, BEG_ID, PASSWORD_HASH
        FROM SOS_USER
-      WHERE LOGIN = :login AND IS_ACTIVE = 1`,
+      WHERE LOWER(LOGIN) = LOWER(:login) AND IS_ACTIVE = 1`,
     { login },
   );
 
