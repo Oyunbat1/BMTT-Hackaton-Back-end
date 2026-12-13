@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>HeyBro! — Аппын заавар</title>
+<style>
+  @font-face { font-family: 'Noto Sans'; src: url('NotoSans-Variable.ttf'); font-weight: 100 900; }
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Noto Sans', sans-serif; color: #1A1D24; font-size: 11.5pt; line-height: 1.6; margin: 0; }
+  h1, h2, h3 { color: #101B40; line-height: 1.25; margin: 0; }
+  h2 { font-size: 17pt; margin: 0 0 3mm; padding-top: 2mm; }
+  h3 { font-size: 12.5pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; }
+  ol, ul { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.2mm; }
+  .muted { color: #4D5E82; }
+  b { color: #101B40; }
+
+  /* Cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .badge { display: inline-block; font-weight: 800; font-size: 10pt; letter-spacing: .4pt; color: #315FC7; background: #E8EEFC; border-radius: 99px; padding: 1.5mm 4mm; margin-bottom: 6mm; }
+  .cover h1 { font-size: 40pt; font-weight: 900; }
+  .cover h1 span { color: #315FC7; }
+  .cover .lead { font-size: 15pt; color: #4D5E82; margin: 4mm 0 10mm; max-width: 150mm; }
+  .toc { border-top: 1px solid #D6DCE6; padding-top: 6mm; columns: 2; column-gap: 10mm; font-size: 11.5pt; }
+  .toc div { break-inside: avoid; padding: 1mm 0; }
+  .toc b { color: #315FC7; margin-right: 2mm; }
+
+  section { page-break-before: always; }
+  section.flow { page-break-before: auto; margin-top: 8mm; }
+  .num { color: #315FC7; margin-right: 2mm; }
+
+  .split { display: flex; gap: 8mm; align-items: flex-start; }
+  .split .text { flex: 1; }
+  .phone { width: 58mm; flex: none; border-radius: 7mm; border: 1.2mm solid #101B40; overflow: hidden; }
+  .phone img { width: 100%; display: block; }
+  .cap { font-size: 9.5pt; color: #4D5E82; text-align: center; margin-top: 2mm; }
+
+  .box { border-radius: 4mm; padding: 4mm 5mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .tip { background: #EEF3FD; border: 1px solid #C9D7F5; }
+  .warn { background: #FFE4E2; border: 1px solid #F5B5AE; }
+  .warn b, .warn .t { color: #8F1B12; }
+  .t { font-weight: 800; display: block; margin-bottom: 1mm; color: #101B40; }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 10.5pt; break-inside: avoid; }
+  th, td { text-align: left; padding: 2mm 3mm; border-bottom: 1px solid #E2E7EF; vertical-align: top; }
+  th { background: #F3F5F9; color: #101B40; font-weight: 800; }
+  .pill { display: inline-block; font-weight: 700; border-radius: 99px; padding: .3mm 2.5mm; font-size: 9.5pt; white-space: nowrap; }
+  .p1 { background: #FFE4E2; color: #8F1B12; } .p2 { background: #FBF0DC; color: #6E4A00; }
+  .p3 { background: #E8EEFC; color: #24489C; } .p4 { background: #DFF3E7; color: #1C5E36; }
+  .p5 { background: #ECEEF2; color: #3E4A5C; }
+
+  .calls { display: flex; gap: 5mm; margin: 3mm 0; }
+  .call { flex: 1; background: #FFE4E2; border: 1px solid #F5B5AE; border-radius: 4mm; padding: 3mm 4mm; }
+  .call .n { font-size: 22pt; font-weight: 900; color: #8F1B12; line-height: 1.1; }
+  .call .w { font-weight: 700; color: #8F1B12; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; margin: 2mm 0 4mm; }
+  .grid div { border: 1px solid #E2E7EF; border-radius: 3mm; padding: 3mm 4mm; break-inside: avoid; }
+  .footer { margin-top: 10mm; padding-top: 4mm; border-top: 1px solid #D6DCE6; font-size: 9.5pt; color: #4D5E82; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div><span class="badge">АППЫН ЗААВАР · 2026.12</span></div>
+  <h1><span>Hey</span>Bro!</h1>
+  <p class="lead">Сургуульд дээрэлхэлт, дарамт, аюултай нөхцөл тулгарвал хэнд ч мэдэгдэлгүйгээр тусламж хүсэх, асуудлаа мэдэгдэх, дэмжлэг авах аппликейшн.</p>
+  <div class="toc">
+    <div><b>1</b>Нэвтрэх</div>
+    <div><b>2</b>Нүүр хуудас</div>
+    <div><b>3</b>Гомдол, хүсэлт илгээх</div>
+    <div><b>4</b>Миний хүсэлт ба чат</div>
+    <div><b>5</b>Яаралтай тусламж</div>
+    <div><b>6</b>Боломж</div>
+    <div><b>7</b>Тохиргоо</div>
+    <div><b>8</b>Багш, ажилтанд</div>
+    <div><b>9</b>Нууцлал</div>
+    <div><b>10</b>Түгээмэл асуулт</div>
+  </div>
+</div>
+
+<section>
+  <h2><span class="num">1</span>Нэвтрэх</h2>
+  <p>Аппад зөвхөн <b>@moes.edu.mn</b> бүхий сургуулийн и-мэйл хаягаараа нэвтэрнэ.</p>
+  <h3>Анх удаа нэвтрэх, эсвэл нууц үгээ мартсан бол</h3>
+  <ol>
+    <li>Нэвтрэх хуудасны <b>«Нууц үг мартсан»</b> дээр дарна.</li>
+    <li>@moes.edu.mn и-мэйлээ бичээд <b>«Код авах»</b> дарна.</li>
+    <li>И-мэйлд ирсэн <b>6 оронтой кодыг</b> оруулна. Код 15 минутын турш хүчинтэй.</li>
+    <li><b>Шинэ нууц үгээ</b> (8-аас дээш тэмдэгт) бичээд хадгална. Апп таныг шууд нэвтрүүлнэ.</li>
+  </ol>
+  <h3>Дараагийн удаа</h3>
+  <p>И-мэйл, нууц үгээ бичээд <b>«Нэвтрэх»</b> дарна. Анх нэвтэрсний дараа апп <b>Face ID / хурууны хээгээр</b> нэвтрэх эсэхийг асууна. Асаавал дараа нь нэг товшилтоор нэвтэрнэ. Үүнийг Тохиргоо хэсгээс хүссэн үедээ унтрааж болно.</p>
+  <div class="box tip"><span class="t">Алдаа гарвал</span>И-мэйл буруу бол дээд хэсэгт улаан мэдэгдэл гарна. Нууц үг буруу бол нүдэнд ойлгомжтой улаан хүрээ, тайлбар гарна. Бичиж эхлэхэд алдаа арилна.</div>
+  <div class="box warn"><span class="t">Нэвтрэхгүйгээр ч залгаж болно</span>Нэвтрэх хуудасны доор <b>108</b> (Хүүхдийн тусламжийн утас) ба <b>102</b> (Цагдаа) руу шууд залгах товч байна.</div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Нүүр хуудас</h2>
+  <div class="split">
+    <div class="text">
+      <p>Нэвтэрсний дараа сурагч нүүр хуудсанд гурван гол үйлдлийг харна:</p>
+      <ul>
+        <li><b>Тусламж, гомдол</b>: ярилцаж дэмжлэг хүсэх эсвэл болсон асуудлыг мэдэгдэх.</li>
+        <li><b>Асуудлаа шууд бичих</b>: юу болсныг бичээд, тохирох дэмжлэгийн санал авах.</li>
+        <li><b>Сэтгэл санаагаа таних</b>: 3 богино асуултаар өнөөдрийн мэдрэмжээ тодорхойлох.</li>
+      </ul>
+      <p>Доод цэсэнд <b>Нүүр</b>, <b>Миний хүсэлт</b>, <b>Яаралтай тусламж</b> (дунд байрлах улаан товч), <b>Боломж</b>, <b>Тохиргоо</b> гэсэн хэсгүүд бий.</p>
+      <p>Баруун дээд буланд байгаа <b>хонх</b> дээр мэдэгдлүүд харагдана: хүсэлт тань үзэгдсэн, хариу ирсэн, төлөв өөрчлөгдсөн гэх мэт.</p>
+      <p><b>«Аппын заавар»</b> товч энэ зааврыг нээнэ.</p>
+    </div>
+    <div><div class="phone"><img src="home.jpg" alt="Нүүр хуудас"></div><div class="cap">Нүүр хуудас</div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Гомдол, хүсэлт илгээх</h2>
+  <div class="split">
+    <div class="text">
+      <ol>
+        <li><b>Гомдлын төрлөө</b> сонгоно: дээрэлхэлт, дарамт; хүчирхийлэл, заналхийлэл; зүй бус харилцаа, ялгаварлан гадуурхалт; сургуулийн орчны аюулгүй байдал; бусад.</li>
+        <li><b>«Юу болсон бэ?»</b> хэсэгт өөрийн үгээр товч бичнэ.</li>
+        <li><b>Хэнд илгээхээ</b> сонгоно. Анхдагчаар сургуульд очно. Сургуулийн удирдлагад итгэхгүй бол Боловсролын газар эсвэл Яам руу шууд илгээж болно.</li>
+        <li>Хэрэгтэй бол <b>«Гэмт хэргийн шинжтэй байж болзошгүй»</b>-г тэмдэглэнэ. Ингэвэл хүсэлт яаралтай гэж тэмдэглэгдэнэ.</li>
+        <li><b>«Нэрээ нууцлах»</b>-г асаавал хүлээн авагч таны нэрийг харахгүй.</li>
+        <li><b>«Илгээх»</b> дарна. Дэлгэцэнд <b>хүсэлтийн дугаар</b> (жишээ нь SOS-PS6PHB) гарна. Түүнийг хадгалаарай.</li>
+      </ol>
+      <div class="box tip"><span class="t">Санамж</span>Нэрээ нууцалсан ч хүсэлт таны бүртгэлтэй холбоотой хэвээр тул «Миний хүсэлт» хэсгээс хариугаа харж, чатлах боломжтой.</div>
+    </div>
+    <div><div class="phone"><img src="report.jpg" alt="Гомдол гаргах"></div><div class="cap">Гомдол гаргах</div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Миний хүсэлт ба чат</h2>
+  <div class="split">
+    <div class="text">
+      <p>Илгээсэн бүх хүсэлт энд харагдана. Хүсэлт дээр дарж дэлгэрэнгүй, явцын түүх, хүлээн авагчтай <b>чатаа</b> нээнэ.</p>
+      <table>
+        <tr><th>Төлөв</th><th>Утга</th></tr>
+        <tr><td><span class="pill p1">Илгээгдсэн</span></td><td>Хүсэлт хүрсэн, хараахан нээгээгүй.</td></tr>
+        <tr><td><span class="pill p2">Үзсэн</span></td><td>Хариуцсан хүн нээж уншсан.</td></tr>
+        <tr><td><span class="pill p3">Шийдвэрлэж байна</span></td><td>Арга хэмжээ авч байна.</td></tr>
+        <tr><td><span class="pill p4">Шийдвэрлэсэн</span></td><td>Асуудал шийдэгдсэн.</td></tr>
+        <tr><td><span class="pill p5">Хаагдсан / Татгалзсан</span></td><td>Хүсэлт хаагдсан. Шалтгааныг чатаас харна.</td></tr>
+      </table>
+      <p><b>«Одоо: Сургууль»</b> гэх шошго хүсэлт аль түвшинд байгааг заана. Сургууль шийдэж чадахгүй бол Боловсролын газар, Яам руу шилжиж болно.</p>
+    </div>
+    <div><div class="phone"><img src="reports.jpg" alt="Миний хүсэлт"></div><div class="cap">Миний хүсэлт</div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Яаралтай тусламж</h2>
+  <div class="box warn"><span class="t">Амь нас, эрүүл мэндэд аюул учирвал</span>Доод цэсний дунд байрлах улаан <b>«Яаралтай тусламж»</b> товчийг <b>5 секунд</b> дарж барина.</div>
+  <ol>
+    <li>Товчийг дарж барихад 5-аас 1 хүртэл тоолж, эргэн тойронд нь шугам дүүрнэ. Утас чичирч тоолсныг мэдэгдэнэ.</li>
+    <li>5 секунд болоход <b>яаралтай дохио</b> сургуулийн хариуцсан ажилтан руу шууд илгээгдэж, <b>108 / 102</b> руу залгах дэлгэц нээгдэнэ.</li>
+    <li>Санамсаргүй дарагдахгүйн тулд богино товшилтод дохио явахгүй, зөвхөн «5 секунд дарна уу» гэсэн сануулга гарна.</li>
+  </ol>
+  <div class="calls">
+    <div class="call"><div class="n">108</div><div class="w">Хүүхдийн тусламжийн утас</div>24 цаг, үнэ төлбөргүй</div>
+    <div class="call"><div class="n">102</div><div class="w">Цагдаа</div>Гэмт хэрэг, шууд аюул</div>
+  </div>
+  <p class="muted">Эдгээр товч нэвтрэх хуудас болон гомдлын маягт дээр ч байгаа.</p>
+</section>
+
+<section>
+  <h2><span class="num">6</span>Боломж</h2>
+  <div class="split">
+    <div class="text">
+      <p>Сэтгэл санаагаа дэмжих, чөлөөт цагаа зөв өнгөрүүлэх зургаан хэсэг:</p>
+      <div class="grid" style="grid-template-columns:1fr">
+        <div><b>Зөвлөгөө, видео</b><br>1–3 минутын тайвшрах дасгал (4-4-4 амьсгал, 5-4-3-2-1, мөр хүзүү суллах). «Эхлэх» дарахад таймер алхам бүрийг дагуулна.</div>
+        <div><b>Очих газрууд</b><br>Ууланд алхах, найзуудтайгаа хөгжилдөх, спорт, дэмжлэгийн газрууд. Дээд хэсгийн шүүлтүүрээр ангилна.</div>
+        <div><b>Сэтгэл зүйчийн зөвлөгөө</b><br>Сэтгэл зүйчдийн танилцуулга, утас, богино нийтлэлүүд.</div>
+        <div><b>Сайн дурын ажил</b><br>Зохион байгуулагч, нас, хугацаа, бүртгүүлэх алхам. Карт дээр дарахад дэлгэрэнгүй нээгдэнэ.</div>
+        <div><b>Сургалт, хөтөлбөрүүд</b><br>Дугуйлан, богино сургалт, хөгжлийн хөтөлбөр. Бүртгэлийн хугацаа өнгөрсөн нь автоматаар нуугдана.</div>
+        <div><b>Quiz асуулт</b><br>10 нөхцөлд хэрхэн хандахаа сонгоод, өөрийн харилцааны хэв маягийг мэдэх.</div>
+      </div>
+    </div>
+    <div><div class="phone"><img src="opps.jpg" alt="Боломж"></div><div class="cap">Боломж</div></div>
+  </div>
+  <p class="muted">Одоогийн газар, сургалт, сайн дурын ажлын мэдээлэл жишээ болно. Бодит мэдээллээр удахгүй солигдоно.</p>
+</section>
+
+<section>
+  <h2><span class="num">7</span>Тохиргоо</h2>
+  <div class="split">
+    <div class="text">
+      <ul>
+        <li><b>Миний бүртгэл</b>: нэр, и-мэйл, сургууль, анги, харьяа боловсролын газар.</li>
+        <li><b>Яаралтай тусламжийн товч</b>: товч хэрхэн ажилладаг тайлбар.</li>
+        <li><b>Face ID / хурууны хээгээр нэвтрэх</b>: асаах, унтраах.</li>
+        <li><b>Аппын заавар</b>: энэ PDF.</li>
+        <li><b>Нууцлал ба мэдээлэл</b>: таны мэдээлэл хэрхэн хамгаалагддаг.</li>
+        <li><b>Гарах</b>: системээс гарна. Дараа нь Face ID-аар эсвэл нууц үгээрээ дахин нэвтэрнэ.</li>
+      </ul>
+    </div>
+    <div><div class="phone"><img src="settings.jpg" alt="Тохиргоо"></div><div class="cap">Тохиргоо</div></div>
+  </div>
+
+  <div class="flow">
+    <h2><span class="num">8</span>Багш, сургуулийн ажилтанд</h2>
+    <p>Захирал, сургалтын менежер, нийгмийн ажилтан, сэтгэл зүйч мөн ижил аргаар нэвтэрнэ. Нүүр хуудсанд <b>«Ирсэн хүсэлтүүд»</b> харагдана.</p>
+    <ol>
+      <li>Шинэ хүсэлт, яаралтай дохио ирэхэд <b>push мэдэгдэл</b> ирнэ.</li>
+      <li>Хүсэлтийг нээхэд сурагчид «Үзсэн» гэж харагдана.</li>
+      <li>Чатаар сурагчтай холбогдож, <b>төлвийг</b> «Шийдвэрлэж байна», «Шийдвэрлэсэн» гэх мэтээр өөрчилнө.</li>
+      <li>Сургуулийн түвшинд шийдэх боломжгүй бол Боловсролын газар руу <b>шилжүүлнэ</b>.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">9</span>Нууцлал</h2>
+  <ul>
+    <li>Таны хүсэлтийг зөвхөн <b>хариуцсан ажилтан</b> (сонгосон түвшний) харна. Ангийн найзууд, бусад сурагч харахгүй.</li>
+    <li><b>«Нэрээ нууцлах»</b>-г асаавал хүлээн авагч нэрийг тань харахгүй.</li>
+    <li>Нууц үг шифрлэгдсэн хэлбэрээр хадгалагдана. Face ID-ийн мэдээлэл утаснаасаа гарахгүй.</li>
+    <li>Утсаа бусдад өгөхөөсөө өмнө <b>Тохиргоо → Гарах</b> хийгээрэй.</li>
+  </ul>
+
+  <div class="flow">
+    <h2><span class="num">10</span>Түгээмэл асуулт</h2>
+    <h3>«И-мэйл буруу байна» гэж гарлаа.</h3>
+    <p>Зөвхөн @moes.edu.mn хаягаар нэвтэрнэ. Хаягаа шалгаад дахин оролдоно уу. Бүртгэл тань системд байхгүй бол сургуулийнхаа нийгмийн ажилтанд хандана уу.</p>
+    <h3>Код ирэхгүй байна.</h3>
+    <p>И-мэйлийн «Spam / Promotions» хавтсыг шалгаарай. 1 минутын дараа дахин «Код авах» дарж болно.</p>
+    <h3>Санамсаргүй яаралтай товч дарчихвал яах вэ?</h3>
+    <p>Богино товшилтоор дохио явахгүй. 5 секунд бүтэн дарсан тохиолдолд л явна. Андуурч явуулсан бол «Миний хүсэлт» хэсгийн чатаар тайлбарлаарай.</p>
+    <h3>Хариу хэзээ ирэх вэ?</h3>
+    <p>Хариуцсан ажилтан хүсэлтийг нээхэд төлөв «Үзсэн» болж, мэдэгдэл ирнэ. Яаралтай бол 108, 102 руу шууд залгаарай.</p>
+  </div>
+  <div class="footer">HeyBro! · Боловсролын салбарын дээрэлхэлтээс сэргийлэх аппликейшн · 2026.12</div>
+</section>
+
+</body>
+</html>
