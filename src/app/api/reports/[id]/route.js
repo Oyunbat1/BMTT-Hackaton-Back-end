@@ -24,7 +24,7 @@ export const GET = route(async (req, { params }) => {
     }
 
     const attachments = await conn.execute(
-      `SELECT ID, KIND, BLOB_URL, CREATED_AT FROM SOS_ATTACHMENT WHERE REPORT_ID = :id ORDER BY ID`,
+      `SELECT ID, KIND, MIME, BLOB_URL, CREATED_AT FROM SOS_ATTACHMENT WHERE REPORT_ID = :id ORDER BY ID`,
       { id },
     );
     const events = await conn.execute(
@@ -36,7 +36,14 @@ export const GET = route(async (req, { params }) => {
 
   return Response.json({
     report: toReport(data.report, user),
-    attachments: data.attachments.map((a) => ({ id: a.ID, kind: a.KIND, url: a.BLOB_URL, createdAt: a.CREATED_AT })),
+    // url: a stored file is served by /api/reports/:id/attachments/:aid (send the Bearer token).
+    attachments: data.attachments.map((a) => ({
+      id: a.ID,
+      kind: a.KIND,
+      mime: a.MIME,
+      url: a.BLOB_URL ?? `/api/reports/${id}/attachments/${a.ID}`,
+      createdAt: a.CREATED_AT,
+    })),
     timeline: data.events.map((e) => ({
       action: e.ACTION,
       from: e.FROM_VALUE,

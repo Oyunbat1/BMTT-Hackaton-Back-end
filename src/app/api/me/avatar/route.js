@@ -2,22 +2,13 @@ import oracledb from "oracledb";
 import { requireUser } from "@/lib/auth";
 import { tx, withConn } from "@/lib/db";
 import { HttpError, route } from "@/lib/http";
+import { sniffMedia, stripGps } from "@/lib/media";
 
 const MAX_BYTES = 512 * 1024; // the app sends a 512 px JPEG, usually 40-120 KB
 
-/** What the bytes really are, from their first bytes; the Content-Type header is not trusted. */
 function imageType(buf) {
-  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff)
-    return "image/jpeg";
-  if (
-    buf.length > 8 &&
-    buf
-      .subarray(0, 8)
-      .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
-  ) {
-    return "image/png";
-  }
-  return null;
+  const media = sniffMedia(buf);
+  return media?.kind === "image" ? media.mime : null;
 }
 
 /** The signed-in user's own photo, as image bytes. 404 when there is none. */
@@ -58,7 +49,7 @@ export const POST = route(async (req) => {
     conn.execute(
       `UPDATE SOS_USER SET AVATAR = :photo, AVATAR_AT = SYSTIMESTAMP WHERE ID = :id`,
       {
-        photo: { val: photo, type: oracledb.BLOB },
+        photo: { val: stripGps(photo), type: oracledb.BLOB },
         id: user.id,
       },
     ),
