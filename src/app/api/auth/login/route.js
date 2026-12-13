@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { query } from "@/lib/db";
 import { HttpError, readJson, route } from "@/lib/http";
-import { ROLES, signToken } from "@/lib/auth";
+import { ROLES, signToken, UNKNOWN_EMAIL } from "@/lib/auth";
 
 const Body = z.object({
   login: z.string().trim().min(1).max(100),
@@ -19,8 +19,10 @@ export const POST = route(async (req) => {
     { login },
   );
 
-  const ok = row && (await bcrypt.compare(password, row.PASSWORD_HASH));
-  if (!ok || !ROLES.includes(row.ROLE)) throw new HttpError(401, "Нэвтрэх нэр эсвэл нууц үг буруу");
+  if (!row || !ROLES.includes(row.ROLE)) throw new HttpError(404, UNKNOWN_EMAIL);
+  // '!' = account made from the registry whose owner has not set a password yet.
+  if (row.PASSWORD_HASH === "!") throw new HttpError(401, "Нууц үг тохируулаагүй байна. «Нууц үг мартсан» дээр дарна уу.");
+  if (!(await bcrypt.compare(password, row.PASSWORD_HASH))) throw new HttpError(401, "Нууц үг буруу байна");
 
   const user = {
     id: row.ID,

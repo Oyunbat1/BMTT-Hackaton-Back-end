@@ -20,6 +20,9 @@ export function signToken(user) {
 }
 
 /** Reads the Bearer token; throws 401/403. Pass roles to restrict access. */
+/** No SOS account for this email. The app shows it as a toast; naming unknown emails was the owner's choice (2026-12-13). */
+export const UNKNOWN_EMAIL = "И-мэйл буруу байна. Та @moes.edu.mn бүхий хаягаараа нэвтрэх боломжтой.";
+
 export async function requireUser(req, ...roles) {
   const header = req.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;

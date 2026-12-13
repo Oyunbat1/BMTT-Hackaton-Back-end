@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { tx } from "@/lib/db";
+import { UNKNOWN_EMAIL } from "@/lib/auth";
 import { HttpError, readJson, route } from "@/lib/http";
 import { sendMail } from "@/lib/mail";
 
@@ -11,8 +12,7 @@ const Body = z.object({ email: z.string().trim().toLowerCase().email().max(100) 
 // ponytail: name match; teachers, BEG and ministry accounts are created by the DBA until their mapping exists.
 const SCHOOL_STAFF = /захирал|сургалтын менежер|нийгмийн ажилтан|сэтгэл зүйч/i;
 
-// Same answer whether or not the email has an account, so nobody can probe which emails exist.
-const SENT = { ok: true, message: "Бүртгэлтэй и-мэйл бол код илгээгдлээ. И-мэйлээ шалгана уу." };
+const SENT = { ok: true, message: "Код илгээгдлээ. И-мэйлээ шалгана уу." };
 
 /** Emails a 6-digit code for setting a password: first sign-in and "forgot password" are the same flow. */
 export const POST = route(async (req) => {
@@ -37,7 +37,7 @@ export const POST = route(async (req) => {
         { email },
       );
       const hit = staff.find((r) => SCHOOL_STAFF.test(r.POSITION_NAME ?? ""));
-      if (!hit) return false;
+      if (!hit) return null;
 
       // '!' is never a valid bcrypt hash, so the account can't sign in until a password is set.
       await conn.execute(
@@ -59,6 +59,7 @@ export const POST = route(async (req) => {
     return res.rowsAffected === 1;
   });
 
+  if (send === null) throw new HttpError(404, UNKNOWN_EMAIL);
   if (send) {
     try {
       await sendMail({
