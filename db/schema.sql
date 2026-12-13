@@ -32,7 +32,9 @@ CREATE TABLE SOS_USER (
   CREATED_AT     TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
   RESET_CODE_HASH  VARCHAR2(100),                          -- bcrypt of the emailed 6-digit code
   RESET_EXPIRES_AT TIMESTAMP WITH TIME ZONE,
-  RESET_ATTEMPTS   NUMBER(2) DEFAULT 0 NOT NULL             -- wrong tries on the current code (max 5)
+  RESET_ATTEMPTS   NUMBER(2) DEFAULT 0 NOT NULL,            -- wrong tries on the current code (max 5)
+  AVATAR           BLOB,                                     -- profile photo (JPEG/PNG, <= 512 KB), students set it
+  AVATAR_AT        TIMESTAMP WITH TIME ZONE                  -- when it changed; the app's cache key
 );
 
 CREATE TABLE SOS_REPORT (
