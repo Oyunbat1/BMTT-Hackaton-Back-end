@@ -36,15 +36,26 @@ export const POST = route(async (req) => {
             AND NOT EXISTS (SELECT 1 FROM SOS_USER u WHERE u.PERSON_ID = e.PERSON_ID)`,
         { email },
       );
-      const hit = staff.find((r) => SCHOOL_STAFF.test(r.POSITION_NAME ?? ""));
-      if (!hit) return null;
-
-      // '!' is never a valid bcrypt hash, so the account can't sign in until a password is set.
-      await conn.execute(
-        `INSERT INTO SOS_USER (LOGIN, PASSWORD_HASH, ROLE, FULL_NAME, SCHOOL_ID, PERSON_ID)
-         VALUES (:email, '!', 'school', :name, :schoolId, :personId)`,
-        { email, name: hit.PERSON_NAME || email, schoolId: hit.SCHOOL_ID, personId: hit.PERSON_ID },
-      );
+      const pitchSchool = Number(process.env.PITCH_SCHOOL_ID);
+      const hit = !pitchSchool && staff.find((r) => SCHOOL_STAFF.test(r.POSITION_NAME ?? ""));
+      if (hit) {
+        // '!' is never a valid bcrypt hash, so the account can't sign in until a password is set.
+        await conn.execute(
+          `INSERT INTO SOS_USER (LOGIN, PASSWORD_HASH, ROLE, FULL_NAME, SCHOOL_ID, PERSON_ID)
+           VALUES (:email, '!', 'school', :name, :schoolId, :personId)`,
+          { email, name: hit.PERSON_NAME || email, schoolId: hit.SCHOOL_ID, personId: hit.PERSON_ID },
+        );
+      } else {
+        // Pitch mode (PITCH_SCHOOL_ID set): every new @moes.edu.mn address becomes a student of
+        // that one demo school, so whatever co-workers send lands with that school's staff.
+        if (!pitchSchool || !email.endsWith("@moes.edu.mn")) return null;
+        const [named] = await rows(`SELECT PERSON_NAME FROM REF_MOES_EMAIL WHERE LOWER(EMAIL) = :email`, { email });
+        await conn.execute(
+          `INSERT INTO SOS_USER (LOGIN, PASSWORD_HASH, ROLE, FULL_NAME, SCHOOL_ID)
+           VALUES (:email, '!', 'student', :name, :schoolId)`,
+          { email, name: named?.PERSON_NAME || email.split("@")[0], schoolId: pitchSchool },
+        );
+      }
       [user] = await rows(`SELECT ID FROM SOS_USER WHERE LOWER(LOGIN) = :email`, { email });
     }
 
