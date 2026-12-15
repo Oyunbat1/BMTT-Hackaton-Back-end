@@ -2,7 +2,7 @@ import { SignJWT, importPKCS8 } from "jose";
 import { query } from "@/lib/db";
 
 /**
- * Android push through Firebase Cloud Messaging (HTTP v1), without firebase-admin.
+ * Push (Android and iPhone) through Firebase Cloud Messaging (HTTP v1), without firebase-admin.
  *
  * Staff phones subscribe to one topic for their inbox: school_<schoolId>, beg_<begId> or ministry.
  * Students subscribe to student_<userId>, so staff replies reach them. No device-token table. Push is optional: without FIREBASE_SERVICE_ACCOUNT it does
@@ -61,6 +61,7 @@ async function send(topic, { title, body, reportId, refCode, urgent = false }) {
           // The app styles its in-app banner from these (FCM data values must be strings).
           data: { reportId: String(reportId), refCode: String(refCode), urgent: urgent ? "1" : "0" },
           android: { priority: "high", notification: { channel_id: "sos_alerts", sound: "default" } },
+          apns: { payload: { aps: { sound: "default" } } },
         },
       }),
     });
