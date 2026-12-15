@@ -1,7 +1,9 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { tx } from "@/lib/db";
 import { HttpError, readJson, route } from "@/lib/http";
+import { notifyStatus } from "@/lib/push";
 import { addEvent, canAct, loadReport, parseId } from "@/lib/reports";
 
 const Body = z.object({
@@ -18,6 +20,7 @@ export const PATCH = route(async (req, { params }) => {
   const id = parseId((await params).id);
   const { status, note } = Body.parse(await readJson(req));
 
+  let push = null;
   const result = await tx(async (conn) => {
     const report = await loadReport(conn, user, id);
     const from = report.STATUS;
@@ -31,6 +34,15 @@ export const PATCH = route(async (req, { params }) => {
       if (status === "REJECTED" && !note) throw new HttpError(400, "Татгалзсан шалтгаан бичнэ үү");
     }
     if (from === status) return { status };
+    push = {
+      byStudent: user.role === "student",
+      studentId: report.STUDENT_ID,
+      level: report.CURRENT_LEVEL,
+      schoolId: report.SCHOOL_ID,
+      reportId: id,
+      refCode: report.REF_CODE,
+      status,
+    };
 
     const res = await conn.execute(
       `UPDATE SOS_REPORT
@@ -44,5 +56,7 @@ export const PATCH = route(async (req, { params }) => {
     return { status };
   });
 
+  // After the response, like new reports and chat: the other side hears about every status change.
+  if (push) after(() => notifyStatus(push));
   return Response.json(result);
 });

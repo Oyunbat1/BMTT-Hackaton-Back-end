@@ -34,7 +34,8 @@ CREATE TABLE SOS_USER (
   RESET_EXPIRES_AT TIMESTAMP WITH TIME ZONE,
   RESET_ATTEMPTS   NUMBER(2) DEFAULT 0 NOT NULL,            -- wrong tries on the current code (max 5)
   AVATAR           BLOB,                                     -- profile photo (JPEG/PNG, <= 512 KB), students set it
-  AVATAR_AT        TIMESTAMP WITH TIME ZONE                  -- when it changed; the app's cache key
+  AVATAR_AT        TIMESTAMP WITH TIME ZONE,                 -- when it changed; the app's cache key
+  CONTACT_EMAIL    VARCHAR2(100)                             -- the student's own email (added 2026-12-15); PHONE and this are theirs to edit
 );
 
 CREATE TABLE SOS_REPORT (
@@ -58,7 +59,11 @@ CREATE TABLE SOS_REPORT (
   CREATED_AT       TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
   UPDATED_AT       TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
   STUDENT_TYPING_AT TIMESTAMP WITH TIME ZONE,  -- last "typing" ping in the chat; shown for a few seconds
-  STAFF_TYPING_AT   TIMESTAMP WITH TIME ZONE   -- (added 2026-12-11 with ALTER TABLE ... ADD on the live DB)
+  STAFF_TYPING_AT   TIMESTAMP WITH TIME ZONE,  -- (added 2026-12-11 with ALTER TABLE ... ADD on the live DB)
+  LATITUDE          NUMBER,                    -- GPS position of an emergency alert, when the student allows it
+  LONGITUDE         NUMBER,                    -- (these four come from heybro-dash/db/migrations/001_prototype_alignment.sql)
+  ACCURACY_M        NUMBER,
+  LOCATION_AT       TIMESTAMP WITH TIME ZONE
 );
 CREATE INDEX SOS_REPORT_SCHOOL_IX  ON SOS_REPORT (SCHOOL_ID, CURRENT_LEVEL, STATUS);
 CREATE INDEX SOS_REPORT_STUDENT_IX ON SOS_REPORT (STUDENT_ID);
@@ -81,7 +86,8 @@ CREATE TABLE SOS_MESSAGE (
   SENDER_ID    NUMBER NOT NULL REFERENCES SOS_USER(ID),
   SENDER_ROLE  VARCHAR2(20) NOT NULL,
   BODY         VARCHAR2(4000) NOT NULL,
-  CREATED_AT   TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL
+  CREATED_AT   TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP NOT NULL,
+  REACTION     VARCHAR2(16)             -- one emoji on the message, last one wins (added 2026-12-15)
 );
 CREATE INDEX SOS_MESSAGE_REPORT_IX ON SOS_MESSAGE (REPORT_ID, CREATED_AT);
 

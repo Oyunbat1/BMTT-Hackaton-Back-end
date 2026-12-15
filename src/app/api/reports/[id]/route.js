@@ -1,6 +1,8 @@
+import { after } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { tx } from "@/lib/db";
 import { route } from "@/lib/http";
+import { notifyStatus } from "@/lib/push";
 import { addEvent, canAct, loadReport, parseId, toReport } from "@/lib/reports";
 
 /** Report detail + attachments + timeline. Opening a NEW report at your level marks it SEEN. */
@@ -8,6 +10,7 @@ export const GET = route(async (req, { params }) => {
   const user = await requireUser(req);
   const id = parseId((await params).id);
 
+  let seen = false;
   const data = await tx(async (conn) => {
     const report = await loadReport(conn, user, id);
 
@@ -20,6 +23,7 @@ export const GET = route(async (req, { params }) => {
       if (res.rowsAffected) {
         await addEvent(conn, { reportId: id, actorId: user.id, action: "SEEN", from: "NEW", to: "SEEN" });
         report.STATUS = "SEEN";
+        seen = true;
       }
     }
 
@@ -33,6 +37,12 @@ export const GET = route(async (req, { params }) => {
     );
     return { report, attachments: attachments.rows ?? [], events: events.rows ?? [] };
   });
+
+  if (seen) {
+    after(() =>
+      notifyStatus({ studentId: data.report.STUDENT_ID, reportId: id, refCode: data.report.REF_CODE, status: "SEEN" }),
+    );
+  }
 
   return Response.json({
     report: toReport(data.report, user),

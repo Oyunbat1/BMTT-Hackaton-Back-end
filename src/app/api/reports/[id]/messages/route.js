@@ -17,7 +17,7 @@ export const GET = route(async (req, { params }) => {
   const { rows, typing } = await withConn(async (conn) => {
     await loadReport(conn, user, id); // visibility check
     const res = await conn.execute(
-      `SELECT ID, SENDER_ID, SENDER_ROLE, BODY, CREATED_AT FROM SOS_MESSAGE WHERE REPORT_ID = :id ORDER BY ID`,
+      `SELECT ID, SENDER_ID, SENDER_ROLE, BODY, REACTION, CREATED_AT FROM SOS_MESSAGE WHERE REPORT_ID = :id ORDER BY ID`,
       { id },
     );
     const t = await conn.execute(
@@ -34,6 +34,7 @@ export const GET = route(async (req, { params }) => {
       senderRole: m.SENDER_ROLE, // no names: keeps anonymous students anonymous
       isMine: m.SENDER_ID === user.id,
       body: m.BODY,
+      reaction: m.REACTION,
       createdAt: m.CREATED_AT,
     })),
     typing,

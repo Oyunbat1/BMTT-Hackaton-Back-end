@@ -42,9 +42,10 @@ export function canAct(user, report) {
   return user.role !== "student" && ROLE_LEVEL[user.role] === report.CURRENT_LEVEL;
 }
 
-export const REPORT_COLUMNS = `r.ID, r.REF_CODE, r.STUDENT_ID, u.FULL_NAME AS STUDENT_NAME, r.SCHOOL_ID,
+export const REPORT_COLUMNS = `r.ID, r.REF_CODE, r.STUDENT_ID, u.FULL_NAME AS STUDENT_NAME, u.PHONE AS STUDENT_PHONE, r.SCHOOL_ID,
   s.NAME AS SCHOOL_NAME, r.IS_ANONYMOUS, r.CATEGORY, r.SEVERITY, r.INCIDENT_AT, r.LOCATION,
-  r.ENTRY_LEVEL, r.CURRENT_LEVEL, r.STATUS, r.ACKNOWLEDGED_AT, r.CREATED_AT, r.UPDATED_AT`;
+  r.ENTRY_LEVEL, r.CURRENT_LEVEL, r.STATUS, r.ACKNOWLEDGED_AT, r.CREATED_AT, r.UPDATED_AT,
+  r.LATITUDE, r.LONGITUDE`;
 
 export const REPORT_FROM = `SOS_REPORT r
   JOIN SOS_SCHOOL s ON s.ID = r.SCHOOL_ID
@@ -59,7 +60,7 @@ export function toReport(row, user) {
   return {
     id: row.ID,
     refCode: row.REF_CODE,
-    student: hide ? null : { id: row.STUDENT_ID, name: row.STUDENT_NAME },
+    student: hide ? null : { id: row.STUDENT_ID, name: row.STUDENT_NAME, phone: row.STUDENT_PHONE ?? null },
     school: { id: row.SCHOOL_ID, name: row.SCHOOL_NAME },
     isAnonymous: row.IS_ANONYMOUS === 1,
     // NULL only on the dashboard's SOS alerts (TYPE = 'sos'); the app needs a string.
@@ -69,6 +70,8 @@ export function toReport(row, user) {
     ...(row.PREVIEW !== undefined && { preview: row.PREVIEW }),
     incidentAt: row.INCIDENT_AT,
     location: row.LOCATION,
+    latitude: row.LATITUDE ?? null,
+    longitude: row.LONGITUDE ?? null,
     entryLevel: row.ENTRY_LEVEL,
     currentLevel: row.CURRENT_LEVEL,
     status: row.STATUS,

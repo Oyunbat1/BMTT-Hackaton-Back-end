@@ -25,6 +25,10 @@ const CreateBody = z.object({
   location: z.string().trim().max(300).optional(),
   targetLevel: z.enum(LEVELS).default("SCHOOL"),
   isAnonymous: z.boolean().default(false),
+  // GPS position of an emergency alert; the app sends it only when the student turned it on.
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  accuracy: z.number().min(0).max(100000).optional(),
 });
 
 /** Student creates an SOS. targetLevel lets them skip the school (or the BEG). */
@@ -33,13 +37,17 @@ export const POST = route(async (req) => {
   if (!user.schoolId) throw new HttpError(400, "Сурагч сургуульд бүртгэлгүй байна");
   const body = CreateBody.parse(await readJson(req));
 
+  const hasGeo = body.latitude !== undefined && body.longitude !== undefined;
+
   const result = await tx(async (conn) => {
     const refCode = newRefCode();
     const ins = await conn.execute(
       `INSERT INTO SOS_REPORT (REF_CODE, STUDENT_ID, SCHOOL_ID, IS_ANONYMOUS, CATEGORY, SEVERITY,
-                               DESCRIPTION, INCIDENT_AT, LOCATION, ENTRY_LEVEL, CURRENT_LEVEL)
+                               DESCRIPTION, INCIDENT_AT, LOCATION, ENTRY_LEVEL, CURRENT_LEVEL,
+                               LATITUDE, LONGITUDE, ACCURACY_M, LOCATION_AT)
        VALUES (:refCode, :studentId, :schoolId, :anon, :category, :severity,
-               :description, :incidentAt, :location, :lvl, :lvl)
+               :description, :incidentAt, :location, :lvl, :lvl,
+               :lat, :lng, :acc, CASE WHEN :lat IS NULL THEN NULL ELSE SYSTIMESTAMP END)
        RETURNING ID INTO :id`,
       {
         refCode,
@@ -52,6 +60,9 @@ export const POST = route(async (req) => {
         incidentAt: body.incidentAt ?? null,
         location: body.location ?? null,
         lvl: body.targetLevel,
+        lat: hasGeo ? body.latitude : null,
+        lng: hasGeo ? body.longitude : null,
+        acc: hasGeo ? (body.accuracy ?? null) : null,
         id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
       },
     );

@@ -86,6 +86,30 @@ export async function notifyInbox({ level, schoolId, reportId, refCode, severity
   }
 }
 
+const STATUS_TEXT = {
+  SEEN: "Хүлээн авч үзлээ",
+  IN_PROGRESS: "Шийдвэрлэж байна",
+  RESOLVED: "Шийдвэрлэсэн",
+  REJECTED: "Татгалзсан",
+};
+
+/**
+ * A status change: staff's goes to the student, the student's "solved" (CLOSED) to the inbox
+ * holding the report. Only the code and the new status: no note, no names.
+ */
+export async function notifyStatus({ byStudent, studentId, level, schoolId, reportId, refCode, status }) {
+  try {
+    await send(byStudent ? await topicFor(level, schoolId) : `student_${studentId}`, {
+      title: byStudent ? "Сурагч шийдэгдсэн гэж баталлаа" : "Таны хүсэлтийн төлөв өөрчлөгдлөө",
+      body: byStudent ? `${refCode} · Хаагдлаа.` : `${refCode} · ${STATUS_TEXT[status] ?? "Апп-аа нээж шалгана уу."}`,
+      reportId,
+      refCode,
+    });
+  } catch (e) {
+    console.error("push failed", e.message);
+  }
+}
+
 /** New chat message: a student's goes to the inbox holding the report, staff's to the student. */
 export async function notifyChat({ fromStudent, studentId, level, schoolId, reportId, refCode }) {
   try {
