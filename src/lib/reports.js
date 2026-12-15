@@ -43,7 +43,7 @@ export function canAct(user, report) {
 }
 
 export const REPORT_COLUMNS = `r.ID, r.REF_CODE, r.STUDENT_ID, u.FULL_NAME AS STUDENT_NAME, u.PHONE AS STUDENT_PHONE, r.SCHOOL_ID,
-  s.NAME AS SCHOOL_NAME, r.IS_ANONYMOUS, r.CATEGORY, r.SEVERITY, r.INCIDENT_AT, r.LOCATION,
+  s.NAME AS SCHOOL_NAME, r.IS_ANONYMOUS, r.ALLOW_CONTACT, r.CATEGORY, r.SEVERITY, r.INCIDENT_AT, r.LOCATION,
   r.ENTRY_LEVEL, r.CURRENT_LEVEL, r.STATUS, r.ACKNOWLEDGED_AT, r.CREATED_AT, r.UPDATED_AT,
   r.LATITUDE, r.LONGITUDE`;
 
@@ -54,13 +54,13 @@ export const REPORT_FROM = `SOS_REPORT r
 /** Sent instead of a NULL category (see toReport). */
 export const SOS_CATEGORY = "sos";
 
-/** DB row → API shape. Anonymous reports never expose the student to staff. */
+/** DB row → API shape. Anonymous reports never expose the student to staff; the phone only when the student allowed it. */
 export function toReport(row, user) {
   const hide = row.IS_ANONYMOUS === 1 && user.role !== "student";
   return {
     id: row.ID,
     refCode: row.REF_CODE,
-    student: hide ? null : { id: row.STUDENT_ID, name: row.STUDENT_NAME, phone: row.STUDENT_PHONE ?? null },
+    student: hide ? null : { id: row.STUDENT_ID, name: row.STUDENT_NAME, phone: (row.ALLOW_CONTACT === 1 && row.STUDENT_PHONE) || null },
     school: { id: row.SCHOOL_ID, name: row.SCHOOL_NAME },
     isAnonymous: row.IS_ANONYMOUS === 1,
     // NULL only on the dashboard's SOS alerts (TYPE = 'sos'); the app needs a string.

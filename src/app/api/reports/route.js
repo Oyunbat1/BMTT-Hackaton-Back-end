@@ -25,6 +25,8 @@ const CreateBody = z.object({
   location: z.string().trim().max(300).optional(),
   targetLevel: z.enum(LEVELS).default("SCHOOL"),
   isAnonymous: z.boolean().default(false),
+  // "Надтай эргэн холбогдож болно". App builds before 1.0.0+6 do not send it: they keep the old rule (named report = phone shown).
+  allowContact: z.boolean().optional(),
   // GPS position of an emergency alert; the app sends it only when the student turned it on.
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
@@ -42,10 +44,10 @@ export const POST = route(async (req) => {
   const result = await tx(async (conn) => {
     const refCode = newRefCode();
     const ins = await conn.execute(
-      `INSERT INTO SOS_REPORT (REF_CODE, STUDENT_ID, SCHOOL_ID, IS_ANONYMOUS, CATEGORY, SEVERITY,
+      `INSERT INTO SOS_REPORT (REF_CODE, STUDENT_ID, SCHOOL_ID, IS_ANONYMOUS, ALLOW_CONTACT, CATEGORY, SEVERITY,
                                DESCRIPTION, INCIDENT_AT, LOCATION, ENTRY_LEVEL, CURRENT_LEVEL,
                                LATITUDE, LONGITUDE, ACCURACY_M, LOCATION_AT)
-       VALUES (:refCode, :studentId, :schoolId, :anon, :category, :severity,
+       VALUES (:refCode, :studentId, :schoolId, :anon, :allowContact, :category, :severity,
                :description, :incidentAt, :location, :lvl, :lvl,
                :lat, :lng, :acc, CASE WHEN :lat IS NULL THEN NULL ELSE SYSTIMESTAMP END)
        RETURNING ID INTO :id`,
@@ -54,6 +56,7 @@ export const POST = route(async (req) => {
         studentId: user.id,
         schoolId: user.schoolId,
         anon: body.isAnonymous ? 1 : 0,
+        allowContact: !body.isAnonymous && (body.allowContact ?? true) ? 1 : 0,
         category: body.category,
         severity: body.severity,
         description: body.description,
